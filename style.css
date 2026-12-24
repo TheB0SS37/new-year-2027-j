@@ -109,6 +109,12 @@ body {
   background: #655449 var(--scoring) 0 0 / 100% 100%; /* scratches, drawn in reveal.js */
   box-shadow: inset 0 0 calc(var(--u) * 90) #0003, inset 0 0 0 1px #ffffff12;
 }
+/* Some browsers leave hairline gaps where they join the tiles of the lid. This plain sheet
+   just behind it stops the dark inside of the box from showing through them. */
+.lid-backing {
+  inset: 3px; background: #655449; transform: translateZ(-1px);
+  backface-visibility: hidden; -webkit-backface-visibility: hidden;
+}
 .lid-in {
   transform: var(--lid-back);
   display: flex; align-items: center; justify-content: center;
