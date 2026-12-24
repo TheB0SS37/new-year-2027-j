@@ -122,7 +122,9 @@
     }, () => gsap.to(button, { autoAlpha: 0, duration: 0.3 }));
     if (!paper) { gsap.set(scene, { autoAlpha: 1 }); unwrapped(); return; }
     canvas.style.pointerEvents = 'auto';
-    gsap.fromTo([scene, canvas], { autoAlpha: 0 }, { autoAlpha: 1, duration: calm ? 0 : 0.9 });
+    // paper first, box second: fading them together lets the logo show through the paper
+    gsap.fromTo(canvas, { autoAlpha: 0 }, { autoAlpha: 1, duration: calm ? 0 : 0.6, overwrite: true });
+    gsap.fromTo(scene, { autoAlpha: 0 }, { autoAlpha: 1, duration: calm ? 0 : 0.4, delay: calm ? 0 : 0.65, overwrite: true });
     showButton('Tear it open!');
   }
   canvas.addEventListener('rewrap', wrap);
