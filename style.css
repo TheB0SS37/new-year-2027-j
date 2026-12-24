@@ -111,11 +111,9 @@ body {
 }
 .lid-in {
   transform: var(--lid-back);
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-  gap: calc(var(--L) * .025); text-align: center;
-  font-size: calc(var(--L) * .027); line-height: 1.45; letter-spacing: .03em;
+  display: flex; align-items: center; justify-content: center;
 }
-.seal { width: calc(var(--L) * .085); color: var(--cream); }
+.seal { width: calc(var(--L) * .13); color: #fbf8f2; }
 
 .logo { position: absolute; left: 7%; top: 2.4%; width: calc(var(--L) * .085); }
 .sketch { transform: translate(-50%, -52.5%) rotate(var(--rot)) scale(.72); }
@@ -194,4 +192,10 @@ body {
 @media (orientation: landscape) and (max-height: 480px) {
   .note p { font-size: .92rem; }
   .next { min-height: 40px; bottom: 2vh; }
+}
+@media (orientation: portrait) and (max-height: 700px) {
+  .note { top: 53%; padding: 0 7vw; line-height: 1.4; }
+  .note h1 { font-size: 1.35rem; margin-bottom: .4em; }
+  .note p { font-size: .95rem; margin-bottom: .45em; }
+  .note .spec { font-size: .75rem; margin-top: .7em; }
 }

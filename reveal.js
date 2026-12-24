@@ -147,7 +147,7 @@
   const steps = [
     () => play(open, 'Take it out'),
     () => play(unsheathe, 'Watch again'),
-    () => { step = -1; play(intro, 'Open the box'); },
+    () => { step = -1; play(intro, 'Open it!'); },
   ];
   function advance() {
     if (busy) return;
@@ -160,5 +160,5 @@
   scene.addEventListener('click', () => { if (step < 2) advance(); });
 
   const images = [...document.images].map((i) => i.decode().catch(() => {}));
-  Promise.all(images).then(() => play(intro, 'Open the box'));
+  Promise.all(images).then(() => play(intro, 'Open it!'));
 })();
