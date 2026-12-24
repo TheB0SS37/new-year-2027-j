@@ -8,9 +8,62 @@
     '--bare': 0, '--aside': 0, '--final': 0, '--glint': 0,
   };
 
-  const strokes = [...document.querySelectorAll('.sketch path')];
-  const guides = strokes.filter((p) => p.closest('.guide'));
-  const ink = strokes.filter((p) => p.closest('.ink'));
+  // Turn a centre line into a knife cut: needle-point ends, uneven width, ragged edges.
+  // Setting .p from 0 to 1 cuts it in, with the blade always at a sharp point.
+  const SVG = 'http://www.w3.org/2000/svg';
+  let seed = 11;
+  const rand = () => { // seeded, so the box looks the same every time
+    seed = (seed * 16807) % 2147483647;
+    return seed / 2147483647 * 2 - 1;
+  };
+  function makeCut(line) {
+    const len = line.getTotalLength(), width = +line.dataset.w, STEP = 5;
+    const count = Math.ceil(len / STEP);
+    const entry = Math.min(45, len * 0.2), exit = Math.min(130, len * 0.38);
+    const phase = rand() * 3, left = [], right = [], mid = [];
+    for (let i = 0; i <= count; i++) {
+      const at = len * i / count;
+      const a = line.getPointAtLength(Math.max(0, at - 1)), b = line.getPointAtLength(Math.min(len, at + 1));
+      const d = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+      const nx = -(b.y - a.y) / d, ny = (b.x - a.x) / d;
+      const taper = Math.min(1, at / entry) ** 0.7 * Math.min(1, (len - at) / exit) ** 0.7;
+      const swell = 0.86 + 0.14 * Math.sin(at / 83 + phase) + 0.08 * Math.sin(at / 29 + phase * 2);
+      const half = width / 2 * taper * swell;
+      const drift = Math.sin(at / 140 + phase) * 0.9;
+      const x = (a.x + b.x) / 2 + nx * drift, y = (a.y + b.y) / 2 + ny * drift;
+      const edge = () => half + rand() * 0.38 * taper + (rand() > 0.95 ? 0.9 * taper : 0);
+      const l = edge(), r = edge();
+      mid.push([x, y]);
+      left.push([x + nx * l, y + ny * l]);
+      right.push([x - nx * r, y - ny * r]);
+    }
+    const shapes = ['groove', 'cut'].map((name) => {
+      const el = document.createElementNS(SVG, 'path');
+      el.setAttribute('class', name);
+      return el;
+    });
+    shapes[0].setAttribute('transform', 'translate(2 2)');
+    const pt = ([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`;
+    let p = 0;
+    return {
+      len, shapes,
+      get p() { return p; },
+      set p(v) {
+        p = v;
+        const n = Math.round(v * count), tip = Math.min(n, 9);
+        let d = '';
+        if (n > 0) {
+          const end = Math.max(1, n - (v < 1 ? tip : 0));
+          d = 'M' + [...left.slice(0, end), mid[n], ...right.slice(0, end).reverse()].map(pt).join('L') + 'Z';
+        }
+        shapes.forEach((el) => el.setAttribute('d', d));
+      },
+    };
+  }
+  const lines = [...document.querySelectorAll('.cuts path')];
+  const cuts = lines.map(makeCut);
+  // all grooves go underneath, so crossings stay bright
+  $('.cuts').replaceChildren(...cuts.map((c) => c.shapes[0]), ...cuts.map((c) => c.shapes[1]));
 
   let step = 0, busy = true;
 
@@ -28,25 +81,22 @@
     if (calm) tl.progress(1);
   }
 
-  // 1. the sketch draws itself on the closed lid
+  // 1. the sketch is cut into the closed lid, one slash at a time
   function intro(tl) {
     $('.scene').append(rig);
     gsap.set(rig, { visibility: 'hidden' });
     gsap.set(scene, START);
     gsap.set(note, { autoAlpha: 0 });
-    strokes.forEach((p) => {
-      const len = p.getTotalLength() + 2;
-      gsap.set(p, { strokeDasharray: len, strokeDashoffset: len, autoAlpha: 0 });
-    });
-    const draw = (paths, at, duration, stagger) => {
-      tl.set(paths, { autoAlpha: 1, stagger }, at)
-        .to(paths, { strokeDashoffset: 0, duration, stagger, ease: 'power2.inOut' }, at);
-    };
+    gsap.set(cuts, { p: 0 });
     // fade the stage, never .scene: opacity there flattens the 3D and puts the knife over the lid
     tl.fromTo(scene, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.9 }, 0);
-    draw(guides, 0.7, 0.6, 0.13);
-    draw(ink, 1.7, 1.5, 0.35);
-    tl.from('.lid-text', { autoAlpha: 0, duration: 0.8 }, 3.6);
+    let at = 1.1;
+    cuts.forEach((cut) => {
+      const duration = 0.2 + cut.len / 2600;
+      tl.to(cut, { p: 1, duration, ease: 'power2.inOut' }, at);
+      at += duration * 0.85;
+    });
+    tl.from('.lid-text', { autoAlpha: 0, duration: 0.8 }, at + 0.1);
   }
 
   // 2. the lid swings open

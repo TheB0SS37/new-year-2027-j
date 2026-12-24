@@ -115,13 +115,9 @@ body {
 }
 .seal { width: calc(var(--L) * .085); color: var(--cream); }
 
-.sketch {
-  fill: none; stroke: #f6f1ea; stroke-linecap: round; stroke-linejoin: round;
-  transform: translate(-50%, -57%) rotate(var(--rot)) scale(.76);
-}
-.sketch .ink { stroke-width: 6; }
-.sketch .ink .facet { stroke-width: 4; }
-.sketch .guide { stroke-width: 3; opacity: .6; }
+.sketch { transform: translate(-50%, -57%) rotate(var(--rot)) scale(.76); }
+.sketch .cut { fill: url(#foil); }
+.sketch .groove { fill: #2a1f18; opacity: .5; }  /* dark lip that makes each cut look sunk in */
 .lid-text {
   position: absolute; left: 0; right: 0; bottom: 4.5%; text-align: center;
   display: flex; flex-direction: column; gap: .35em;

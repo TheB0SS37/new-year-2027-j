@@ -37,25 +37,28 @@
       <div class="lid">
         <div class="face lid-out">
           <svg class="rigged sketch" viewBox="0 0 259 1417" aria-hidden="true">
-            <!-- construction lines, overshooting like a drafting sketch -->
-            <g class="guide">
-              <path d="M36 -70 L34 1080"/>
-              <path d="M-20 2 L200 -2"/>
-              <path d="M139 -50 L122 590"/>
-              <path d="M-10 441 L175 439"/>
-              <path d="M-14 516 L178 513"/>
-              <path d="M70 563 L290 559"/>
-              <path d="M221 505 L220 760"/>
-              <path d="M20 1383 L160 1379"/>
-            </g>
-            <g class="ink">
-              <path d="M37 0 L138 0 L123 535 M37 0 L37 535"/>
-              <path d="M36 535 L125 535 Q126 560 146 562 L212 562 Q221 564 221 576 C221 760 214 900 188 1040 C165 1170 125 1300 86 1381 C52 1290 35 1130 35 960 L36 535"/>
-              <path d="M39 515 Q80 470 121 515"/>
+            <defs>
+              <!-- foil with the box's grain showing through -->
+              <pattern id="foil" width="300" height="61" patternUnits="userSpaceOnUse">
+                <rect width="300" height="61" fill="#f8f3ec"/>
+                <path d="M0 5H300M0 19H300M0 24H300M0 41H300M0 53H300" stroke="#b9aa9c" stroke-width="1.6" opacity=".3"/>
+              </pattern>
+            </defs>
+            <!-- Centre line of each cut, in cutting order. reveal.js turns them into
+                 tapered, ragged slashes; data-w is the width at the widest point. -->
+            <g class="cuts">
+              <path data-w="8.5" d="M39 -74 L36 535 L34.5 1075"/>
+              <path data-w="7.5" d="M-22 5 L192 -5"/>
+              <path data-w="8" d="M141 -58 L124 515 C123 548 131 561 152 562 L268 558"/>
+              <path data-w="9" d="M223 492 L222 580 C222 760 214 900 188 1040 C165 1170 125 1300 74 1408"/>
+              <path data-w="8" d="M30 880 C31 1110 50 1285 100 1416"/>
+              <path data-w="5.5" d="M207 548 C207 760 199 900 174 1035 C151 1165 119 1272 82 1352"/>
+              <path data-w="7" d="M8 443 L152 437"/>
+              <path data-w="7" d="M14 530 Q80 452 144 531"/>
+              <path data-w="6.5" d="M10 539 L150 534"/>
               <!-- flat edges (facets) along the handle -->
-              <path class="facet" d="M62 0 L57 499"/>
-              <path class="facet" d="M116 0 L104 499"/>
-              <path d="M205 566 C205 760 198 900 173 1035 C150 1165 116 1280 84 1352"/>
+              <path data-w="5" d="M63 -16 L57 506"/>
+              <path data-w="5" d="M117 -20 L104 510"/>
             </g>
           </svg>
           <div class="lid-text">
