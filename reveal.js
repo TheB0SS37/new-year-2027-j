@@ -104,22 +104,39 @@
     if (calm) tl.progress(1);
   }
 
-  // 1. the sketch is cut into the closed lid, one slash at a time
-  function intro(tl) {
+  // 0. a wrapped present: tear the paper off to get to the box (see wrap.js)
+  const canvas = $('#paper');
+  let paper = null;
+  function wrap() {
+    busy = true;
     $('.scene').append(rig);
     gsap.set(rig, { visibility: 'hidden' });
-    gsap.set(scene, START);
-    gsap.set(note, { autoAlpha: 0 });
+    gsap.set(scene, { ...START, '--tilt': 0 }); // flat on, so the paper lines up with the lid
+    gsap.set([note, '.lid-text'], { autoAlpha: 0 });
     gsap.set(cuts, { p: 0 });
-    // fade the stage, never .scene: opacity there flattens the 3D and puts the knife over the lid
-    tl.fromTo(scene, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.9 }, 0);
+    const unwrapped = () => play(intro, 'Open it!');
+    paper = wrapPresent(canvas, () => $('.lid-out').getBoundingClientRect(), () => {
+      paper = null;
+      canvas.style.pointerEvents = 'none'; // the last scraps are still falling
+      unwrapped();
+    }, () => gsap.to(button, { autoAlpha: 0, duration: 0.3 }));
+    if (!paper) { gsap.set(scene, { autoAlpha: 1 }); unwrapped(); return; }
+    canvas.style.pointerEvents = 'auto';
+    gsap.fromTo([scene, canvas], { autoAlpha: 0 }, { autoAlpha: 1, duration: calm ? 0 : 0.9 });
+    showButton('Tear it open!');
+  }
+  canvas.addEventListener('rewrap', wrap);
+
+  // 1. the sketch is cut into the closed lid, one slash at a time
+  function intro(tl) {
+    tl.to(scene, { '--tilt': 1, duration: 1.1, ease: 'power2.inOut' }, 0);
     let at = 1.1;
     cuts.forEach((cut) => {
       const duration = 0.2 + cut.len / 2600;
       tl.to(cut, { p: 1, duration, ease: 'power2.inOut' }, at);
       at += duration * 0.85;
     });
-    tl.from('.lid-text', { autoAlpha: 0, duration: 0.8 }, at + 0.1);
+    tl.to('.lid-text', { autoAlpha: 1, duration: 0.8 }, at + 0.1);
   }
 
   // 2. the lid swings open
@@ -147,9 +164,14 @@
   const steps = [
     () => play(open, 'Take it out'),
     () => play(unsheathe, 'Watch again'),
-    () => { step = -1; play(intro, 'Open it!'); },
+    () => { step = -1; wrap(); },
   ];
   function advance() {
+    if (paper) { // the button does the tearing for you
+      if (calm) paper.stop(); else paper.unwrap();
+      if (calm) { paper = null; canvas.style.pointerEvents = 'none'; play(intro, 'Open it!'); }
+      return;
+    }
     if (busy) return;
     steps[step]();
     step += 1;
@@ -160,5 +182,6 @@
   scene.addEventListener('click', () => { if (step < 2) advance(); });
 
   const images = [...document.images].map((i) => i.decode().catch(() => {}));
-  Promise.all(images).then(() => play(intro, 'Open it!'));
+  // fade the stage, never .scene: opacity there flattens the 3D and puts the knife over the lid
+  Promise.all(images).then(wrap);
 })();

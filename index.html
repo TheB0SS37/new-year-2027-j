@@ -101,6 +101,9 @@
   <div class="scene" id="above"></div>
 </main>
 
+<!-- wrapping paper, drawn and torn in wrap.js -->
+<canvas id="paper" class="paper" aria-hidden="true"></canvas>
+
 <section class="note" id="note" aria-live="polite">
   <!-- EDIT: your message -->
   <h1>Happy New Year Jonathan!</h1>
@@ -109,9 +112,10 @@
   <p class="spec">Cangshan chef&rsquo;s knife &middot; X-7 steel &middot; wooden sheath</p>
 </section>
 
-<button id="next" class="next" type="button">Open it!</button>
+<button id="next" class="next" type="button">Tear it open!</button>
 
 <script src="https://unpkg.com/gsap@3.15.1/dist/gsap.min.js" integrity="sha384-3vCAhD+a3BOliP3QqjQINn6ZWiZxoqu0WFxX5ZQZgqekDZuSb1mJBrrLMmu94H8f" crossorigin="anonymous"></script>
+<script src="wrap.js"></script>
 <script src="reveal.js"></script>
 </body>
 </html>
