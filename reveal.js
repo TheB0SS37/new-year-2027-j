@@ -31,6 +31,7 @@
   // 1. the sketch draws itself on the closed lid
   function intro(tl) {
     $('.scene').append(rig);
+    gsap.set(rig, { visibility: 'hidden' });
     gsap.set(scene, START);
     gsap.set(note, { autoAlpha: 0 });
     strokes.forEach((p) => {
@@ -41,7 +42,8 @@
       tl.set(paths, { autoAlpha: 1, stagger }, at)
         .to(paths, { strokeDashoffset: 0, duration, stagger, ease: 'power2.inOut' }, at);
     };
-    tl.from('.scene', { autoAlpha: 0, duration: 0.9 }, 0);
+    // fade the stage, never .scene: opacity there flattens the 3D and puts the knife over the lid
+    tl.fromTo(scene, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.9 }, 0);
     draw(guides, 0.7, 0.6, 0.13);
     draw(ink, 1.7, 1.5, 0.35);
     tl.from('.lid-text', { autoAlpha: 0, duration: 0.8 }, 3.6);
@@ -49,6 +51,7 @@
 
   // 2. the lid swings open
   function open(tl) {
+    gsap.set(rig, { visibility: 'inherit' });
     tl.to(scene, { '--shift': 1, '--tilt': 0.35, duration: 1.7, ease: 'power2.inOut' }, 0)
       .to(scene, { '--open': 1, duration: 1.9, ease: 'power2.inOut' }, 0.1);
   }

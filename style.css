@@ -20,6 +20,7 @@ body {
   --open: 0; --shift: 0; --tilt: 1; --lift: 0; --gone: 0;
   --bare: 0; --aside: 0; --final: 0; --glint: 0;
   position: fixed; inset: 0; perspective: 1900px; cursor: pointer;
+  visibility: hidden; /* until everything has loaded, then reveal.js fades it in */
 }
 
 /* ---------- geometry ---------- */
@@ -135,6 +136,7 @@ body {
 
 /* ---------- knife ---------- */
 .rig {
+  visibility: hidden; /* until the lid starts to open */
   --k: calc(var(--u) * (1 + .1 * var(--lift)) * (1 - var(--final)) + var(--uf) * var(--final));
   /* needs a real size: Chrome clips a zero-size 3D layer at its origin */
   position: absolute; width: calc(var(--k) * 259); height: calc(var(--k) * 1417);
