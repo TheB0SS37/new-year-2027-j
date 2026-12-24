@@ -1,0 +1,194 @@
+/* The reveal is driven by a few 0-1 variables on .stage (set in reveal.js).
+   Layout is computed from them here, so it survives rotating the phone. */
+@font-face { font-family: Jost; src: url(https://unpkg.com/@fontsource-variable/jost@5.3.1/files/jost-latin-wght-normal.woff2) format("woff2"); font-weight: 100 900; font-display: block; }
+:root {
+  --brown: #594a41;
+  --brown-dark: #41352e;
+  --cream: #efe7dd;
+  --font: Jost, Futura, "Avenir Next", Avenir, "Century Gothic", "Segoe UI", system-ui, sans-serif;
+}
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; overflow: hidden; }
+body {
+  background: radial-gradient(ellipse 90% 70% at 50% 42%, #3a2b21, #1d1511 60%, #120d0a);
+  color: var(--cream);
+  font-family: var(--font);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.stage {
+  --open: 0; --shift: 0; --tilt: 1; --lift: 0; --gone: 0;
+  --bare: 0; --aside: 0; --final: 0; --glint: 0;
+  position: fixed; inset: 0; perspective: 1900px; cursor: pointer;
+}
+
+/* ---------- geometry ---------- */
+.scene {
+  /* phone: box stands upright, lid opens to the left like a book */
+  --L: min(74vh, 172vw);
+  --L: min(74svh, 172vw);
+  --W: calc(var(--L) / 3.7);
+  --bw: var(--W); --bh: var(--L);
+  --rot: 0deg;
+  --sx: calc(var(--W) / 2 * var(--shift)); --sy: 0px;
+  --lid-spin: rotateY(calc(var(--open) * -177deg));
+  --lid-back: rotateY(180deg);
+  --lid-origin: left center;
+  --uf: min(.078vw, .04vh);
+  --uf: min(.078vw, .04svh);
+  --fx: 0px; --fy: -21vh;
+  --tx: 12deg; --ty: -9deg;
+
+  --u: calc(var(--L) / 1560);          /* one photo pixel, in the box */
+  --D: calc(var(--u) * 120);           /* box depth */
+  position: absolute; left: 50%; top: 47%;
+  width: 0; height: 0;
+  transform-style: preserve-3d;
+  transform: rotateX(calc(var(--tilt) * var(--tx))) rotateY(calc(var(--tilt) * var(--ty)));
+}
+@media (orientation: landscape) {
+  /* wide screens: box lies flat, lid opens upward */
+  .scene {
+    --L: min(130vh, 82vw);
+    --L: min(130svh, 82vw);
+    --bw: var(--L); --bh: var(--W);
+    --rot: 90deg;
+    --sx: 0px; --sy: calc(var(--W) / 2 * var(--shift));
+    --lid-spin: rotateX(calc(var(--open) * 177deg));
+    --lid-back: rotateX(180deg);
+    --lid-origin: center top;
+    --uf: min(.042vw, .073vh);
+    --uf: min(.042vw, .073svh);
+    --fx: -22vw; --fy: 2vh;
+    --tx: 16deg; --ty: -4deg;
+  }
+}
+
+/* ---------- box ---------- */
+.box {
+  position: absolute; width: var(--bw); height: var(--bh);
+  left: calc(var(--bw) / -2); top: calc(var(--bh) / -2);
+  transform-style: preserve-3d;
+  transform: translate3d(var(--sx), calc(var(--sy) + var(--gone) * 130vh), calc(var(--gone) * -500px));
+}
+.face {
+  position: absolute; inset: 0;
+  background-color: var(--brown);
+  background-image:
+    repeating-linear-gradient(90deg, #ffffff09 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(0deg, #0000000d 0 1px, transparent 1px 4px);
+}
+.base { background: var(--brown-dark); box-shadow: 0 0 70px 24px #0009; }
+.wall { inset: auto; background-color: var(--brown-dark); }
+.wall-t, .wall-b { left: 0; width: 100%; height: var(--D); }
+.wall-l, .wall-r { top: 0; height: 100%; width: var(--D); }
+.wall-t { bottom: 100%; transform-origin: bottom; transform: rotateX(-90deg); }
+.wall-b { top: 100%; transform-origin: top; transform: rotateX(90deg); background-color: #4a3d35; }
+.wall-l { right: 100%; transform-origin: right; transform: rotateY(90deg); }
+.wall-r { left: 100%; transform-origin: left; transform: rotateY(-90deg); background-color: #4a3d35; }
+.foam {
+  background: #171718; box-shadow: inset 0 0 calc(var(--u) * 40) #000;
+  transform: translateZ(calc(var(--D) * .4));
+}
+
+/* anything knife-shaped: centred, tip down, then turned for the layout */
+.rigged {
+  position: absolute; left: 50%; top: 50%; overflow: visible;
+  width: calc(var(--u) * 259); height: calc(var(--u) * 1417);
+  transform: translate(-50%, -50%) rotate(var(--rot));
+}
+.recess { fill: #060606; stroke: #2b2b2d; stroke-width: 5; }
+
+.lid {
+  position: absolute; inset: 0; transform-style: preserve-3d;
+  transform-origin: var(--lid-origin);
+  transform: translateZ(calc(var(--D) + 1px)) var(--lid-spin);
+}
+.lid-out, .lid-in { backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 2px; }
+.lid-out { background-color: #655449; box-shadow: inset 0 0 calc(var(--u) * 90) #0003, inset 0 0 0 1px #ffffff12; }
+.lid-in {
+  transform: var(--lid-back);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: calc(var(--L) * .025); text-align: center;
+  font-size: calc(var(--L) * .027); line-height: 1.45; letter-spacing: .03em;
+}
+.seal { width: calc(var(--L) * .085); color: var(--cream); }
+
+.sketch {
+  fill: none; stroke: #f6f1ea; stroke-linecap: round; stroke-linejoin: round;
+  transform: translate(-50%, -57%) rotate(var(--rot)) scale(.76);
+}
+.sketch .ink { stroke-width: 6; }
+.sketch .guide { stroke-width: 3; opacity: .6; }
+.lid-text {
+  position: absolute; left: 0; right: 0; bottom: 4.5%; text-align: center;
+  display: flex; flex-direction: column; gap: .35em;
+  font-size: calc(var(--L) * .019); letter-spacing: .06em;
+}
+.lid-text strong { font-weight: 500; font-size: 1.6em; letter-spacing: .03em; }
+.lid-text span { opacity: .75; }
+@media (orientation: landscape) {
+  .sketch { transform: translate(-50%, -50%) translate(-28%, -2.2%) rotate(var(--rot)) scale(.76); }
+  .lid-text { left: auto; right: 3%; bottom: 8%; text-align: right; }
+}
+
+/* ---------- knife ---------- */
+.rig {
+  --k: calc(var(--u) * (1 + .1 * var(--lift)) * (1 - var(--final)) + var(--uf) * var(--final));
+  /* needs a real size: Chrome clips a zero-size 3D layer at its origin */
+  position: absolute; width: calc(var(--k) * 259); height: calc(var(--k) * 1417);
+  left: calc(var(--k) * -129.5); top: calc(var(--k) * -708.5);
+  transform:
+    translate3d(
+      calc(var(--sx) * (1 - var(--final)) + (var(--fx) - 79 * var(--uf)) * var(--final)),
+      calc(var(--sy) * (1 - var(--final)) + (var(--fy) + 13 * var(--uf)) * var(--final)),
+      calc(var(--D) * .7 + var(--lift) * 60px))
+    rotate(calc(var(--rot) * (1 - var(--final)) + 41.5deg * var(--final)));
+}
+.rig > * {
+  position: absolute; display: block; left: 0; top: 0;
+}
+.rig img { user-select: none; -webkit-user-drag: none; pointer-events: none; }
+.knife, .glint { margin-left: calc(var(--k) * 33); width: calc(var(--k) * 190); height: calc(var(--k) * 1381); }
+.knife { filter: drop-shadow(0 6px 10px #0008); }
+.sheath {
+  width: calc(var(--k) * 259); height: calc(var(--k) * 904); margin-top: calc(var(--k) * 513);
+  transform: translate(
+    calc(var(--k) * 282 * var(--aside)),
+    calc(var(--k) * (1000 * var(--bare) - 285 * var(--final))));
+  filter: drop-shadow(0 6px 10px #0008);
+}
+.glint {
+  /* the blade's outline, so light never spills past the steel */
+  clip-path: polygon(2% 38.7%, 47% 38.7%, 52% 40.7%, 94% 40.7%, 99% 42%, 98% 52%, 94% 58%, 87% 69.5%, 74% 81%, 52% 92.7%, 28% 99.7%, 13% 92.7%, 2% 81%, 1% 69.5%);
+  background: linear-gradient(160deg, transparent 42%, #fffc 50%, transparent 58%) no-repeat;
+  background-size: 100% 60%;
+  background-position: 0 calc(var(--glint) * 300% - 100%);
+}
+
+/* ---------- words and button ---------- */
+.note {
+  position: fixed; left: 0; right: 0; top: 57%; padding: 0 9vw;
+  text-align: center; line-height: 1.5; visibility: hidden; pointer-events: none;
+}
+.note h1 { font-weight: 500; font-size: clamp(1.4rem, 6.2vw, 2.4rem); line-height: 1.2; margin-bottom: .6em; }
+.note p { font-size: 1.05rem; max-width: 34em; margin: 0 auto .7em; }
+.note .spec { font-size: .82rem; opacity: .65; letter-spacing: .03em; margin-top: 1.4em; }
+.next {
+  position: fixed; left: 50%; bottom: calc(3.5vh + env(safe-area-inset-bottom)); transform: translateX(-50%);
+  font: inherit; font-size: 1rem; letter-spacing: .04em; color: var(--cream);
+  background: #ffffff12; border: 1px solid #efe7dd66; border-radius: 99px;
+  min-height: 46px; padding: 0 1.7em; white-space: nowrap; cursor: pointer; visibility: hidden;
+}
+.next:hover { background: #ffffff22; }
+.next:focus-visible { outline: 2px solid var(--cream); outline-offset: 3px; }
+@media (orientation: landscape) {
+  .scene { top: 46%; }
+  .note { left: 55%; right: 6%; top: 50%; padding: 0; text-align: left; translate: 0 -55%; }
+  .note h1 { font-size: clamp(1.3rem, 3.2vw, 3rem); }
+  .note p { margin-left: 0; }
+}
+@media (orientation: landscape) and (max-height: 480px) {
+  .note p { font-size: .92rem; }
+  .next { min-height: 40px; bottom: 2vh; }
+}

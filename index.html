@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#15100d">
+<title>For Jonathan</title>
+<link rel="preload" as="image" href="assets/knife.webp">
+<link rel="preload" as="image" href="assets/sheath.webp">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Outline traced from the real knife. Units are photo pixels. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <path id="blade" d="M36 535 L125 535 Q126 560 146 562 L212 562 Q221 564 221 576 C221 760 214 900 188 1040 C165 1170 125 1300 86 1381 C52 1290 35 1130 35 960 Z"/>
+    <path id="handle" d="M37 0 L138 0 L123 535 L37 535 Z"/>
+    <path id="sheath" d="M9 517 L256 517 C257 760 252 880 239 1013 C220 1180 170 1330 88 1417 C70 1417 62 1410 50 1387 C15 1270 2 1130 2 960 Z"/>
+  </defs>
+</svg>
+
+<main id="stage" class="stage">
+  <div class="scene">
+    <div class="box">
+      <div class="face base"></div>
+      <div class="face wall wall-t"></div>
+      <div class="face wall wall-r"></div>
+      <div class="face wall wall-b"></div>
+      <div class="face wall wall-l"></div>
+      <div class="face foam">
+        <svg class="rigged recess" viewBox="0 0 259 1417" aria-hidden="true">
+          <use href="#handle"/><use href="#sheath"/>
+        </svg>
+      </div>
+      <div class="lid">
+        <div class="face lid-out">
+          <svg class="rigged sketch" viewBox="0 0 259 1417" aria-hidden="true">
+            <!-- construction lines, overshooting like a drafting sketch -->
+            <g class="guide">
+              <path d="M36 -70 L34 1080"/>
+              <path d="M-20 2 L200 -2"/>
+              <path d="M139 -50 L122 590"/>
+              <path d="M-10 441 L175 439"/>
+              <path d="M-14 516 L178 513"/>
+              <path d="M70 563 L290 559"/>
+              <path d="M221 505 L220 760"/>
+              <path d="M20 1383 L160 1379"/>
+            </g>
+            <g class="ink">
+              <path d="M37 0 L138 0 L123 535 M37 0 L37 535"/>
+              <path d="M36 535 L125 535 Q126 560 146 562 L212 562 Q221 564 221 576 C221 760 214 900 188 1040 C165 1170 125 1300 86 1381 C52 1290 35 1130 35 960 L36 535"/>
+              <path d="M39 515 Q80 470 121 515"/>
+              <path d="M205 566 C205 760 198 900 173 1035 C150 1165 116 1280 84 1352"/>
+            </g>
+          </svg>
+          <div class="lid-text">
+            <!-- EDIT: text on the closed box -->
+            <strong>For Jonathan</strong>
+            <span>Christmas 2026</span>
+          </div>
+        </div>
+        <div class="face lid-in">
+          <svg class="seal" viewBox="0 0 100 116" aria-hidden="true">
+            <rect x="6" y="6" width="88" height="104" rx="13" fill="currentColor"/>
+            <g fill="none" stroke="#4d4038" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M80 24 L27 26 Q22 58 26 92 L82 91"/>
+              <path d="M68 37 Q56 43 45 44 Q46 64 37 78"/>
+              <path d="M46 57 L74 56 M61 57 L61 80"/>
+            </g>
+          </svg>
+          <!-- EDIT: short line inside the lid -->
+          <p>Merry Christmas,<br>Jonathan</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="rig">
+      <img class="knife" src="assets/knife.webp" alt="Cangshan chef's knife with a Damascus-pattern blade and dark wood handle">
+      <div class="glint" aria-hidden="true"></div>
+      <img class="sheath" src="assets/sheath.webp" alt="Matching wooden sheath">
+    </div>
+  </div>
+  <!-- the knife moves here once it leaves the box, so the box can never cover it -->
+  <div class="scene" id="above"></div>
+</main>
+
+<section class="note" id="note" aria-live="polite">
+  <!-- EDIT: your message -->
+  <h1>Merry Christmas, Jonathan</h1>
+  <p>Your message goes here. A line or two about why you picked this one for them.</p>
+  <p class="from">From, your name</p>
+  <p class="spec">Cangshan chef&rsquo;s knife &middot; X-7 steel &middot; wooden sheath</p>
+</section>
+
+<button id="next" class="next" type="button">Open the box</button>
+
+<script src="https://unpkg.com/gsap@3.15.1/dist/gsap.min.js" integrity="sha384-3vCAhD+a3BOliP3QqjQINn6ZWiZxoqu0WFxX5ZQZgqekDZuSb1mJBrrLMmu94H8f" crossorigin="anonymous"></script>
+<script src="reveal.js"></script>
+</body>
+</html>
