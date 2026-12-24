@@ -113,10 +113,28 @@
   <p class="spec">Cangshan chef&rsquo;s knife &middot; X-7 steel &middot; wooden sheath</p>
 </section>
 
+<button id="play" class="next play" type="button">Now you can test your knife out!</button>
 <button id="next" class="next" type="button">Tear it open!</button>
+
+<!-- fruit slicing, see game.js -->
+<section id="game" class="game" aria-label="Fruit slicing game">
+  <canvas></canvas>
+  <div class="hud">
+    <p class="score"><b id="score">0</b></p>
+    <p class="time"><b id="time">45</b></p>
+  </div>
+  <p id="hint" class="hint">Swipe to slice!<br><small>Mind the fireworks</small></p>
+  <div id="result" class="result" aria-live="polite">
+    <h2></h2>
+    <p></p>
+    <button id="again" class="next play" type="button">Play again</button>
+  </div>
+  <button id="quit" class="next quit" type="button">Back</button>
+</section>
 
 <script src="https://unpkg.com/gsap@3.15.1/dist/gsap.min.js" integrity="sha384-3vCAhD+a3BOliP3QqjQINn6ZWiZxoqu0WFxX5ZQZgqekDZuSb1mJBrrLMmu94H8f" crossorigin="anonymous"></script>
 <script src="wrap.js"></script>
+<script src="game.js"></script>
 <script src="reveal.js"></script>
 </body>
 </html>

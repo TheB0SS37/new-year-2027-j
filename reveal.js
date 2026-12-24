@@ -163,10 +163,57 @@
       .from(note.children, { autoAlpha: 0, y: 14, duration: 0.8, stagger: 0.25 }, 5.6);
   }
 
+  // 4. try the knife out on some fruit (see game.js)
+  const playButton = $('#play'), arena = $('#game'), result = $('#result'), hint = $('#hint');
+  const showFinale = (on) => {
+    document.body.classList.toggle('finished', on);
+    gsap.to(playButton, { autoAlpha: on ? 1 : 0, duration: on ? 0.5 : 0.2, overwrite: true });
+  };
+  const game = fruitGame({
+    canvas: arena.querySelector('canvas'), knife: $('.knife'), calm,
+    onTick(score, seconds) {
+      $('#score').textContent = score;
+      $('#time').textContent = seconds;
+      $('.time').classList.toggle('low', seconds <= 10);
+    },
+    onEnd(score) {
+      let best = 0;
+      try { best = +localStorage.getItem('best') || 0; localStorage.setItem('best', Math.max(best, score)); } catch { /* private browsing */ }
+      result.querySelector('h2').textContent = `You scored ${score}!`;
+      result.querySelector('p').textContent = score > best ? (best ? `New best! It was ${best}.` : 'That knife is sharp!') : `Your best is ${best}.`;
+      arena.classList.add('over');
+      gsap.to(result, { autoAlpha: 1, duration: 0.4, overwrite: true });
+    },
+  });
+  function startGame() {
+    arena.classList.remove('over');
+    gsap.to(result, { autoAlpha: 0, duration: 0.2, overwrite: true });
+    gsap.fromTo(hint, { autoAlpha: 1 }, { autoAlpha: 0, duration: 0.5, delay: 2, overwrite: true });
+    game.start();
+  }
+  const reveal = [scene, note, button, playButton];
+  function enterGame() {
+    if (busy) return;
+    busy = true;
+    gsap.to(reveal, { autoAlpha: 0, duration: 0.4, overwrite: true });
+    gsap.to(arena, { autoAlpha: 1, duration: 0.4, delay: 0.3, overwrite: true });
+    startGame();
+  }
+  function leaveGame() {
+    if (!game.running()) gsap.set(result, { autoAlpha: 0 });
+    game.stop();
+    gsap.to(arena, { autoAlpha: 0, duration: 0.3, overwrite: true });
+    gsap.to(reveal, { autoAlpha: 1, duration: 0.5, delay: 0.25, overwrite: true, onComplete: () => { busy = false; } });
+  }
+  playButton.addEventListener('click', enterGame);
+  $('#again').addEventListener('click', startGame);
+  $('#quit').addEventListener('click', leaveGame);
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && arena.style.visibility === 'inherit') leaveGame(); });
+
   const steps = [
     () => play(open, 'Take it out'),
-    () => play(unsheathe, 'Watch again'),
-    () => { step = -1; wrap(); },
+    () => play((tl) => { unsheathe(tl); tl.call(showFinale, [true]); }, 'Watch again'),
+    () => { step = -1; showFinale(false); wrap(); },
   ];
   function advance() {
     if (paper) { // the button does the tearing for you
