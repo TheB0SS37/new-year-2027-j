@@ -169,6 +169,7 @@
     document.body.classList.toggle('finished', on);
     gsap.to(playButton, { autoAlpha: on ? 1 : 0, duration: on ? 0.5 : 0.2, overwrite: true });
   };
+  let best = 0; // only remembered until the page is closed
   const game = fruitGame({
     canvas: arena.querySelector('canvas'), knife: $('.knife'), calm,
     onTick(score, seconds) {
@@ -177,10 +178,9 @@
       $('.time').classList.toggle('low', seconds <= 10);
     },
     onEnd(score) {
-      let best = 0;
-      try { best = +localStorage.getItem('best') || 0; localStorage.setItem('best', Math.max(best, score)); } catch { /* private browsing */ }
       result.querySelector('h2').textContent = `You scored ${score}!`;
       result.querySelector('p').textContent = score > best ? (best ? `New best! It was ${best}.` : 'That knife is sharp!') : `Your best is ${best}.`;
+      best = Math.max(best, score);
       arena.classList.add('over');
       gsap.to(result, { autoAlpha: 1, duration: 0.4, overwrite: true });
     },
