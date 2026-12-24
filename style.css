@@ -119,6 +119,7 @@ body {
   transform: translate(-50%, -57%) rotate(var(--rot)) scale(.76);
 }
 .sketch .ink { stroke-width: 6; }
+.sketch .ink .facet { stroke-width: 4; }
 .sketch .guide { stroke-width: 3; opacity: .6; }
 .lid-text {
   position: absolute; left: 0; right: 0; bottom: 4.5%; text-align: center;
