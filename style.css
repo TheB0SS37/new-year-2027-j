@@ -39,6 +39,7 @@ body {
   --uf: min(.078vw, .04svh);
   --fx: 0px; --fy: -21vh;
   --tx: 12deg; --ty: -9deg;
+  --scoring: var(--scoring-upright);
 
   --u: calc(var(--L) / 1560);          /* one photo pixel, in the box */
   --D: calc(var(--u) * 120);           /* box depth */
@@ -62,6 +63,7 @@ body {
     --uf: min(.042vw, .073svh);
     --fx: -22vw; --fy: 2vh;
     --tx: 16deg; --ty: -4deg;
+    --scoring: var(--scoring-flat);
   }
 }
 
@@ -75,9 +77,6 @@ body {
 .face {
   position: absolute; inset: 0;
   background-color: var(--brown);
-  background-image:
-    repeating-linear-gradient(90deg, #ffffff09 0 1px, transparent 1px 3px),
-    repeating-linear-gradient(0deg, #0000000d 0 1px, transparent 1px 4px);
 }
 .base { background: var(--brown-dark); box-shadow: 0 0 70px 24px #0009; }
 .wall { inset: auto; background-color: var(--brown-dark); }
@@ -106,7 +105,10 @@ body {
   transform: translateZ(calc(var(--D) + 1px)) var(--lid-spin);
 }
 .lid-out, .lid-in { backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 2px; }
-.lid-out { background-color: #655449; box-shadow: inset 0 0 calc(var(--u) * 90) #0003, inset 0 0 0 1px #ffffff12; }
+.lid-out {
+  background: #655449 var(--scoring) 0 0 / 100% 100%; /* scratches, drawn in reveal.js */
+  box-shadow: inset 0 0 calc(var(--u) * 90) #0003, inset 0 0 0 1px #ffffff12;
+}
 .lid-in {
   transform: var(--lid-back);
   display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -115,7 +117,8 @@ body {
 }
 .seal { width: calc(var(--L) * .085); color: var(--cream); }
 
-.sketch { transform: translate(-50%, -57%) rotate(var(--rot)) scale(.76); }
+.logo { position: absolute; left: 7%; top: 2.4%; width: calc(var(--L) * .085); }
+.sketch { transform: translate(-50%, -52.5%) rotate(var(--rot)) scale(.72); }
 .sketch .cut { fill: url(#foil); }
 .sketch .groove { fill: #2a1f18; opacity: .5; }  /* dark lip that makes each cut look sunk in */
 .lid-text {
@@ -126,7 +129,8 @@ body {
 .lid-text strong { font-weight: 500; font-size: 1.6em; letter-spacing: .03em; }
 .lid-text span { opacity: .75; }
 @media (orientation: landscape) {
-  .sketch { transform: translate(-50%, -50%) translate(-28%, -2.2%) rotate(var(--rot)) scale(.76); }
+  .sketch { transform: translate(-50%, -50%) translate(-6%, -2.2%) rotate(var(--rot)) scale(.76); }
+  .logo { left: 2.6%; top: 9%; width: calc(var(--L) * .08); }
   .lid-text { left: auto; right: 3%; bottom: 8%; text-align: right; }
 }
 

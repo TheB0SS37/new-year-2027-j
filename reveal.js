@@ -65,6 +65,29 @@
   // all grooves go underneath, so crossings stay bright
   $('.cuts').replaceChildren(...cuts.map((c) => c.shapes[0]), ...cuts.map((c) => c.shapes[1]));
 
+  // Fine light scratches across the lid, at right angles to the knife like the real box.
+  // One drawing covers the whole lid, so there is no visible repeat.
+  const marks = ['', '', '', ''];
+  for (let i = 0; i < 1500; i++) {
+    const x = (rand() + 1) * 780, len = 25 + (rand() + 1) ** 2 * 45;
+    const y = (rand() + 1) * 240 - 50, lean = rand() * 1.2;
+    marks[i % 4] += `M${x.toFixed(1)} ${y.toFixed(0)}l${lean.toFixed(1)} ${len.toFixed(0)}`;
+  }
+  const scoring = (size, turn) => `url("data:image/svg+xml,${encodeURIComponent(
+    `<svg xmlns="${SVG}" ${size} preserveAspectRatio="none"><g fill="none" stroke="#e6cdbb" stroke-linecap="round" ${turn}>${
+      marks.map((d, i) => `<path d="${d}" stroke-width="${[0.9, 1, 1.1, 1.3][i]}" opacity="${[0.04, 0.06, 0.085, 0.12][i]}"/>`).join('')
+    }</g></svg>`)}")`;
+  scene.style.setProperty('--scoring-flat', scoring('viewBox="0 0 1560 421"', ''));
+  scene.style.setProperty('--scoring-upright', scoring('viewBox="0 0 421 1560"', 'transform="matrix(0 1 1 0 0 0)"'));
+
+  // a glint of light passes over the foil logo every few seconds
+  if (!calm) {
+    gsap.fromTo('#shine', { attr: { x1: -500, x2: -100 } }, {
+      attr: { x1: 1172, x2: 1572 },
+      duration: 1.6, delay: 1.2, repeat: -1, repeatDelay: 3.4, ease: 'power1.inOut',
+    });
+  }
+
   let step = 0, busy = true;
 
   const showButton = (label) => {
